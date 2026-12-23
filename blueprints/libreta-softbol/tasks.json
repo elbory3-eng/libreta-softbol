@@ -64,7 +64,7 @@
     ],
     "checkpoint": "step-03-motor",
     "files": ["src/motor/fusion.js", "src/motor/juego.js", "src/motor/construir.js", "src/motor/narracion.js", "tests/unit/juego.test.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T4",
