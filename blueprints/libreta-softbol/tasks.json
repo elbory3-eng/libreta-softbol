@@ -19,7 +19,7 @@
     ],
     "checkpoint": "step-01-cascaron",
     "files": ["index.html", "src/main.js", "src/nucleo/dom.js", "src/pantallas/liga.js", "tests/e2e/humo.spec.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T2",
