@@ -1,5 +1,6 @@
 import { CODIGOS } from '../datos/contrato.js';
 import { nombreMedia, textoAnulada } from '../motor/narracion.js';
+import { horaYCancha } from '../nucleo/calendario.js';
 import { el } from '../nucleo/dom.js';
 
 const SEGUNDO_TOQUE_MS = 4000;
@@ -209,6 +210,31 @@ export function avatar(nombre, { traer, logo = false, medida = 36 } = {}) {
 }
 
 export const etiquetaVivo = () => el('span', { class: 'tag live', text: 'EN VIVO' });
+
+/** Nombre de cada lado de un juego: 0 visitante, 1 local. */
+export function nombresDe(equipos) {
+  const nombres = new Map(equipos.map((e) => [e.id, e.nombre]));
+  return (juego, lado) => {
+    if (lado && !juego.local_id) return juego.rival_externo;
+    return nombres.get(lado ? juego.local_id : juego.visitante_id) ?? 'Equipo';
+  };
+}
+
+/** @param {{juego: object, nombreDe: Function, marcador?: [number, number]|null}} o */
+export function tarjetaJuego({ juego, nombreDe, marcador = null }) {
+  const jornada = juego.jornada ? `Jornada ${juego.jornada} · ` : '';
+  const final = juego.estado === 'final' ? el('span', { class: 'tag', text: 'FINAL' }) : null;
+  return el('a', { class: 'card game', href: `#/juego/${juego.id}` }, [
+    el('span', {}, [
+      el('strong', { text: `${nombreDe(juego, 0)} en ${nombreDe(juego, 1)}` }),
+      el('div', { class: 'mini', text: `${jornada}${horaYCancha(juego)}` }),
+    ]),
+    el('span', { class: 'score' }, [
+      juego.estado === 'en_vivo' ? etiquetaVivo() : final,
+      marcador ? marcador.join(' – ') : null,
+    ]),
+  ]);
+}
 
 const sinNombres = () => 'Jugador';
 

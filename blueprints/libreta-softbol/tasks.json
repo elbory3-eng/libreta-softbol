@@ -248,7 +248,7 @@
     ],
     "checkpoint": "step-11-calendario",
     "files": ["src/nucleo/calendario.js", "src/nucleo/exportar.js", "src/pantallas/calendario.js", "tests/unit/calendario.test.js", "tests/e2e/calendario.spec.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T2",
