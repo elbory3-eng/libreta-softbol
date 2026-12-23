@@ -119,8 +119,19 @@ abre la app el viernes.
 **Dice «Falta configurar la conexión con la base».** Falta una de las dos variables del paso 3, o se agregaron
 después de publicar. Revísalas y corre **Publicar** otra vez.
 
-**Alguien olvidó su clave.** La app no manda correos. En Supabase entra a **Authentication**, **Users**, busca su
-correo y cámbiale la clave.
+**Alguien olvidó su clave.** La app no manda correos: se la cambia el administrador. Pruébalo una vez con una
+cuenta de prueba antes del piloto. En Supabase abre **SQL Editor**, pega esto con su correo y una clave
+nueva de 8 letras o más, y toca **Run**:
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('LA-CLAVE-NUEVA', extensions.gen_salt('bf'))
+where email = 'correo@de-la-persona.com'
+returning email;
+```
+
+Debe responder con ese correo; si no responde nada, el correo está mal escrito. Después borra la consulta para
+que la clave no se quede guardada ahí.
 
 **Un manager no puede ir a un juego.** Abre el juego, toca **Suplentes** y elige quién anota por ese equipo. Solo
 vale para ese juego.
