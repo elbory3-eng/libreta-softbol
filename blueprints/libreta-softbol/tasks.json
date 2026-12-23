@@ -178,7 +178,7 @@
     ],
     "checkpoint": "step-08-cola",
     "files": ["src/sinc/cola.js", "src/sinc/copias.js", "src/sinc/sincronizador.js", "src/sinc/en-vivo.js", "tests/unit/sincronizador.test.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T4",
