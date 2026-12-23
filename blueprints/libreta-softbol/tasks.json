@@ -225,7 +225,7 @@
     ],
     "checkpoint": "step-10-equipos",
     "files": ["src/pantallas/equipos.js", "src/nucleo/imagenes.js", "tests/e2e/equipos.spec.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T1",

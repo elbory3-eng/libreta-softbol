@@ -242,6 +242,16 @@ input[type='radio'] {
   gap: 8px;
 }
 
+.plantel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sep {
+  height: 12px;
+}
+
 .game {
   display: flex;
   justify-content: space-between;

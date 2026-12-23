@@ -15,6 +15,13 @@ export function mensajeDe(error) {
   return CODIGOS[error.codigo] ?? CODIGOS.desconocido;
 }
 
+/** Cambia lo de adentro sin perder el foco: lo devuelve al control que tenga el mismo `id`. */
+export function repintar(nodo, hijos) {
+  const id = nodo.contains(document.activeElement) ? document.activeElement.id : '';
+  nodo.replaceChildren(...hijos.filter(Boolean));
+  if (id) document.getElementById(id)?.focus({ preventScroll: true });
+}
+
 /** Botón que se apaga mientras termina lo que hace. */
 export function boton(texto, alTocar, clase = '', atributos = {}) {
   const nodo = el('button', { class: `btn ${clase}`.trim(), type: 'button', text: texto });
@@ -165,7 +172,7 @@ export function lista({ cargar, pintar, vacio = '', cargando = 'Cargando…' }) 
       decir(mensajeDe(error));
       hijos = [texto, boton('Reintentar', refrescar, 'ghost')];
     }
-    if (turno === vuelta) nodo.replaceChildren(...hijos.filter(Boolean));
+    if (turno === vuelta) repintar(nodo, hijos);
   }
   refrescar();
   return { nodo, refrescar };
