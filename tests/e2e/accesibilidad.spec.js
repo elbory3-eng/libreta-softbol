@@ -67,10 +67,10 @@ function revisarContraste() {
 async function revisar(page, donde) {
   const nombres = await page.evaluate(revisarNombres);
   expect(nombres, donde).toEqual({ sinNombre: [], nivel1: 1, idsRepetidos: [] });
-  for (const colorScheme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme });
+  for (const tema of ['light', 'dark']) {
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), tema);
     const { malos, mirados } = await page.evaluate(revisarContraste);
-    expect(malos, `${donde}, ${colorScheme}`).toEqual([]);
+    expect(malos, `${donde}, ${tema}`).toEqual([]);
     expect(mirados, donde).toBeGreaterThan(5);
   }
 }
@@ -79,8 +79,8 @@ test('la revisión de contraste sí encuentra un texto flojo', async ({ page }) 
   await page.goto('/#/entrar');
   await page.evaluate(() => {
     const malo = document.createElement('p');
-    malo.textContent = 'gris claro';
-    malo.style.color = '#aaaaaa';
+    malo.textContent = 'gris flojo';
+    malo.style.color = '#777777';
     const mudo = document.createElement('button');
     document.getElementById('principal').append(malo, mudo);
   });

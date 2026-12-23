@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#1f6b3a"/>
-  <circle cx="256" cy="256" r="150" fill="#f3f5f0"/>
-  <path d="M166 142c50 60 50 168 0 228M346 142c-50 60-50 168 0 228" fill="none" stroke="#b4532a" stroke-width="16" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Diamante 7"><title>Diamante 7</title><rect width="256" height="256" rx="54" fill="#170F32"/>
+<path d="M128 29 229 130 128 231 27 130Z" fill="#32225A" stroke="#B99AFF" stroke-width="10" stroke-linejoin="round"/>
+<path d="M128 43 215 130 128 217 41 130Z" fill="none" stroke="#CCB6FF" stroke-opacity=".34" stroke-width="2"/>
+<path d="m121 29 7-7 7 7-7 7Zm101 101 7-7 7 7-7 7Zm-202 0 7-7 7 7-7 7Zm101 100 7-7 7 7-7 7Z" fill="#B99AFF"/>
+<path d="M2 0H123L120 17L52 111H23L87 23H0Z" fill="#6AFFC5" transform="translate(72 75)"/>
+<path d="M78 173h24m-33-11h28" stroke="#6AFFC5" stroke-width="4" stroke-linecap="round" opacity=".72"/>
+<circle cx="185" cy="68" r="20" fill="#6AFFC5" stroke="#170F32" stroke-width="5"/>
+<path d="M175 59c8 3 15 9 19 18m-16-14 5-3m-1 7 5-3m-1 8 5-3" fill="none" stroke="#170F32" stroke-linecap="round" stroke-width="1.6"/>
 </svg>

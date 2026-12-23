@@ -74,15 +74,18 @@ Las pantallas leen por `ctx.datos`, que sin señal responde con la copia de `src
 
 ## Diseño
 
+Marca Diamante 7. Oscuro es el de entrada; claro es para anotar al sol.
+
 | Uso | Claro | Oscuro |
 |---|---|---|
-| Fondo `--bg` | `#f3f5f0` | `#111a14` |
-| Tarjetas `--surface` | `#ffffff` | `#18241c` |
-| Texto `--fg` | `#1b2a1f` | `#e8efe8` |
-| Texto suave y borde de campos `--muted` | `#5d6b61` | `#97a69b` |
-| Líneas `--line` | `#d9dfd5` | `#2b3b30` |
-| Acción `--accent` / `--accent-fg` | `#1f6b3a` / `#ffffff` | `#5fbf82` / `#0d1a11` |
-| En vivo, bases y peligro `--clay` / `--clay-fg` | `#b4532a` / `#ffffff` | `#e08a5f` / `#0d1a11` |
+| Fondo `--bg` | `#f6f3fc` | `#170f32` |
+| Tarjetas `--surface` | `#ffffff` | `#28194a` |
+| Texto `--fg` | `#190f30` | `#f7f3ff` |
+| Texto suave y borde de campos `--muted` | `#5f5478` | `#d4c9ed` |
+| Líneas `--line` | `#ddd4ee` | `#604785` |
+| En vivo y bases `--clay` | `#0b7a54` | `#6affc5` |
+| Peligro y rechazos `--warn` | `#b3341f` | `#ff9d8a` |
+| Acción `--accent` / `--accent-fg` | `#5b35a8` / `#ffffff` | `#b99aff` / `#190f30` |
 
 Títulos Space Grotesk 600–700; cuerpo Inter 15px/1.45. Radio 6 px en botones y 8 px en tarjetas. Sin
 sombras. Primero celular de 390×844; ancho máximo 820 px. En la pantalla de anotar, todo lo que se

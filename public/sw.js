@@ -1,6 +1,6 @@
-/* Service worker de la Libreta. Solo toca archivos propios: nunca Supabase ni otras páginas. */
-const CACHE = 'libreta-v1';
-const BASICOS = ['./', './manifest.webmanifest', './icono.svg'];
+/* Service worker de Diamante 7. Solo toca archivos propios: nunca Supabase ni otras páginas. */
+const CACHE = 'libreta-v2';
+const BASICOS = ['./', './manifest.webmanifest', './icono.svg', './logo.svg'];
 const ESPERA_RED_MS = 4000;
 // Un servidor que responde `Vary: Origin` haría que los módulos guardados no se encontraran.
 const SIN_VARY = { ignoreVary: true };

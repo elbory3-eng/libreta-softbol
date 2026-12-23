@@ -1,51 +1,36 @@
-/* Tokens y clases de la Libreta. Las clases conservan el nombre que tenían en referencia/. */
+/* Tokens y clases. Las clases conservan el nombre que tenían en referencia/. */
+/* Colores de Diamante 7. `aplicarTema` siempre deja `data-theme` en claro u oscuro. */
 :root {
-  --bg: #f3f5f0;
-  --surface: #ffffff;
-  --fg: #1b2a1f;
-  --muted: #5d6b61;
-  --line: #d9dfd5;
-  --accent: #1f6b3a;
-  --accent-fg: #ffffff;
-  --clay: #b4532a;
-  --clay-fg: #ffffff;
-  --warn: #b4532a;
-  --soft: #e4ede4;
+  --bg: #170f32;
+  --surface: #28194a;
+  --fg: #f7f3ff;
+  --muted: #d4c9ed;
+  --line: #604785;
+  --accent: #b99aff;
+  --accent-fg: #190f30;
+  --clay: #6affc5;
+  --clay-fg: #190f30;
+  --warn: #ff9d8a;
+  --soft: #32225a;
+  --franja: #1c1337;
   --font-body: 'Inter', system-ui, sans-serif;
   --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #111a14;
-    --surface: #18241c;
-    --fg: #e8efe8;
-    --muted: #97a69b;
-    --line: #2b3b30;
-    --accent: #5fbf82;
-    --accent-fg: #0d1a11;
-    --clay: #e08a5f;
-    --clay-fg: #0d1a11;
-    --warn: #e08a5f;
-    --soft: #1f3226;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
-  --bg: #111a14;
-  --surface: #18241c;
-  --fg: #e8efe8;
-  --muted: #97a69b;
-  --line: #2b3b30;
-  --accent: #5fbf82;
-  --accent-fg: #0d1a11;
-  --clay: #e08a5f;
-  --clay-fg: #0d1a11;
-  --warn: #e08a5f;
-  --soft: #1f3226;
   color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f6f3fc;
+  --surface: #ffffff;
+  --fg: #190f30;
+  --muted: #5f5478;
+  --line: #ddd4ee;
+  --accent: #5b35a8;
+  --accent-fg: #ffffff;
+  --clay: #0b7a54;
+  --clay-fg: #ffffff;
+  --warn: #b3341f;
+  --soft: #ebe4f8;
+  color-scheme: light;
 }
 
 * {
@@ -94,8 +79,23 @@ img {
   padding: 10px 14px;
 }
 
+/* La franja es oscura en los dos temas: el logo es de neón. */
 header {
-  padding: 20px 0 8px;
+  background: var(--franja);
+  border: 1px solid #604785;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  padding: 12px 16px;
+}
+
+header img {
+  display: block;
+  width: 186px;
+  height: auto;
+}
+
+header .sub {
+  color: #d4c9ed;
 }
 
 h1 {
@@ -501,8 +501,8 @@ th[aria-sort] {
 
 .estado-sinc[data-estado='sin-senal'],
 .estado-sinc[data-estado='rechazadas'] {
-  background: var(--clay);
-  color: var(--clay-fg);
+  background: var(--warn);
+  color: var(--surface);
 }
 
 .situacion {

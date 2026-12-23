@@ -1,14 +1,14 @@
 {
-  "name": "Libreta de Softbol",
-  "short_name": "Libreta",
+  "name": "Diamante 7 · Sóftbol",
+  "short_name": "Diamante 7",
   "description": "Anotación en vivo, posiciones y estadísticas de la liga de softbol.",
   "lang": "es-DO",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3f5f0",
-  "theme_color": "#1f6b3a",
+  "background_color": "#170f32",
+  "theme_color": "#1c1337",
   "icons": [
     {
       "src": "./icono.svg",

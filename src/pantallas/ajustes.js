@@ -117,7 +117,7 @@ function enlaceListo(enlace) {
   const caja = entrada({ value: enlace, readonly: true });
   const nota = aviso('nota');
   const compartir = async () => {
-    const mensaje = { title: 'Libreta de Softbol', text: 'Entra a la liga aquí:', url: enlace };
+    const mensaje = { title: 'Diamante 7 · Sóftbol', text: 'Entra a la liga aquí:', url: enlace };
     try {
       if (navigator.share) return await navigator.share(mensaje);
       await navigator.clipboard.writeText(enlace);
@@ -220,9 +220,9 @@ function miembros(ctx, equipos) {
 
 function apariencia() {
   const opciones = [
-    ['', 'Como el teléfono'],
-    ['light', 'Claro'],
     ['dark', 'Oscuro'],
+    ['light', 'Claro, para el sol'],
+    ['auto', 'Como el teléfono'],
   ];
   const control = selector(opciones, temaElegido());
   control.addEventListener('change', () => elegirTema(control.value));

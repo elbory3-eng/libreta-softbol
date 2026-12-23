@@ -1,15 +1,17 @@
 const CLAVE = 'libreta:tema';
+const telefonoClaro = globalThis.matchMedia?.('(prefers-color-scheme: light)');
 
-/** `''` sigue al teléfono; `light` o `dark` lo fijan. */
-export const temaElegido = () => localStorage.getItem(CLAVE) ?? '';
+/** `dark` es el de la marca; `light` se lee mejor al sol; `auto` sigue al teléfono. */
+export const temaElegido = () => localStorage.getItem(CLAVE) || 'dark';
 
 export function aplicarTema(tema = temaElegido()) {
-  if (tema) document.documentElement.dataset.theme = tema;
-  else delete document.documentElement.dataset.theme;
+  const delTelefono = telefonoClaro?.matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = tema === 'auto' ? delTelefono : tema;
 }
 
 export function elegirTema(tema) {
-  if (tema) localStorage.setItem(CLAVE, tema);
-  else localStorage.removeItem(CLAVE);
+  localStorage.setItem(CLAVE, tema);
   aplicarTema(tema);
 }
+
+telefonoClaro?.addEventListener('change', () => aplicarTema());

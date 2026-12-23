@@ -1,4 +1,4 @@
-# Puesta en marcha de la Libreta de Softbol
+# Puesta en marcha de Diamante 7
 
 Para quien administra la liga. No hace falta saber programar. Se hace una sola vez, en este orden, y
 desde una computadora.

@@ -10,7 +10,9 @@ for (const [nombre, base] of Object.entries(SERVIDORES)) {
     const errores = [];
     page.on('pageerror', (error) => errores.push(error.message));
     await page.goto(base);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Libreta de Softbol');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+      'Diamante 7 · Sóftbol',
+    );
     const activo = await page.evaluate(async () => {
       const registro = await navigator.serviceWorker.ready;
       return Boolean(registro.active);
@@ -20,7 +22,7 @@ for (const [nombre, base] of Object.entries(SERVIDORES)) {
       const enlace = document.querySelector('link[rel="manifest"]');
       return (await fetch(enlace.href)).json();
     });
-    expect(manifiesto.short_name).toBe('Libreta');
+    expect(manifiesto.short_name).toBe('Diamante 7');
     expect(errores).toEqual([]);
   });
 }
