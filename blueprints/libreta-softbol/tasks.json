@@ -203,7 +203,7 @@
     ],
     "checkpoint": "step-09-entrar",
     "files": ["src/main.js", "src/pantallas/piezas.js", "src/pantallas/entrar.js", "src/pantallas/ajustes.js", "tests/e2e/entrar.spec.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T5",

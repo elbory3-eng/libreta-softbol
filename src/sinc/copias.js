@@ -17,7 +17,10 @@ const CON_COPIA = [
  */
 export function crearCopias(db) {
   /** Lee, cambia y guarda en una sola transacción: varias lecturas a la vez no se pisan. */
+  const borradas = new Set();
   async function cambiar(usuario_id, clave, fn) {
+    // Una lectura que llega después de «Salir» no puede volver a dejar datos en el teléfono.
+    if (borradas.has(usuario_id)) return;
     const tx = db.transaction('copias', 'readwrite');
     const actual = await tx.store.get([usuario_id, clave]);
     const valor = fn(actual?.valor);
@@ -28,7 +31,10 @@ export function crearCopias(db) {
     leer: async (usuario_id, clave) => (await db.get('copias', [usuario_id, clave]))?.valor,
     guardar: (usuario_id, clave, valor) => cambiar(usuario_id, clave, () => valor),
     cambiar,
-    borrar: (usuario_id) => db.delete('copias', IDBKeyRange.bound([usuario_id], [usuario_id, []])),
+    async borrar(usuario_id) {
+      borradas.add(usuario_id);
+      await db.delete('copias', IDBKeyRange.bound([usuario_id], [usuario_id, []]));
+    },
     /** Deja en la copia del juego una jugada que ya llegó al servidor. */
     anotar(usuario_id, entrada) {
       const juegoId = entrada.juego_id ?? entrada.fila.juego_id;

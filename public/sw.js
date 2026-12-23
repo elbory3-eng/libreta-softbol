@@ -2,6 +2,8 @@
 const CACHE = 'libreta-v1';
 const BASICOS = ['./', './manifest.webmanifest', './icono.svg'];
 const ESPERA_RED_MS = 4000;
+// Un servidor que responde `Vary: Origin` haría que los módulos guardados no se encontraran.
+const SIN_VARY = { ignoreVary: true };
 
 async function precargar() {
   const cache = await caches.open(CACHE);
@@ -15,7 +17,7 @@ async function precargar() {
   }
   const faltan = [];
   for (const archivo of archivos) {
-    if (!(await cache.match(archivo))) faltan.push(archivo);
+    if (!(await cache.match(archivo, SIN_VARY))) faltan.push(archivo);
   }
   await cache.addAll([...BASICOS, ...faltan]);
 }
@@ -31,12 +33,12 @@ async function navegar(event) {
     event.waitUntil(precargar().catch(() => undefined));
     return respuesta;
   } catch {
-    return (await caches.match('./')) ?? red;
+    return (await caches.match('./', SIN_VARY)) ?? red;
   }
 }
 
 async function deCacheORed(request) {
-  const guardada = await caches.match(request);
+  const guardada = await caches.match(request, SIN_VARY);
   if (guardada) return guardada;
   const respuesta = await fetch(request);
   if (respuesta.ok && request.url.includes('/assets/')) {
