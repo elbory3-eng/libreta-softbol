@@ -1,0 +1,346 @@
+[
+  {
+    "id": "E1-T1",
+    "title": "Cascarón de la app",
+    "epic": "01-base",
+    "dependencies": [],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN se abre la raíz en `http://127.0.0.1:4173` y en `http://127.0.0.1:4174` THE SYSTEM SHALL mostrar un título de nivel 1 con el texto `Libreta de Softbol` y ningún error de página",
+      "WHEN carga la versión construida THE SYSTEM SHALL dejar un service worker activo y servir un manifiesto con `short_name` igual a `Libreta`",
+      "WHEN la dirección es `#/no-existe` THE SYSTEM SHALL mostrar `Esa página no existe.` y un enlace `Volver a la liga`",
+      "WHEN la pantalla mide 320 px de ancho THE SYSTEM SHALL no tener desplazamiento horizontal"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm run test:e2e -- tests/e2e/humo.spec.js",
+      "test -f dist/manifiesto-archivos.json"
+    ],
+    "checkpoint": "step-01-cascaron",
+    "files": ["index.html", "src/main.js", "src/nucleo/dom.js", "src/pantallas/liga.js", "tests/e2e/humo.spec.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T2",
+    "title": "Resultados y movimientos",
+    "epic": "01-base",
+    "dependencies": ["E1-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN se pide `HR` con corredores en primera y tercera THE SYSTEM SHALL proponer que anoten los dos y el bateador, con 3 impulsadas",
+      "WHEN se pide `BB` con corredores en segunda y tercera THE SYSTEM SHALL dejar a los dos en su base y poner al bateador en primera",
+      "WHEN dos corredores terminan en la misma base THE SYSTEM SHALL devolver `Dos corredores no pueden quedar en la misma base.`",
+      "WHEN una jugada sumaría más de 3 outs THE SYSTEM SHALL devolver `Esa jugada daría más de 3 outs.`",
+      "WHEN la modalidad es `lento` THE SYSTEM SHALL no ofrecer `SH` ni `HBP`"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm test -- tests/unit/resultados.test.js tests/unit/movimientos.test.js"
+    ],
+    "checkpoint": "step-02-movimientos",
+    "files": ["src/motor/resultados.js", "src/motor/movimientos.js", "tests/unit/resultados.test.js", "tests/unit/movimientos.test.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T3",
+    "title": "Reproducir el juego",
+    "epic": "01-base",
+    "dependencies": ["E1-T2"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN las mismas jugadas llegan en otro orden o repetidas THE SYSTEM SHALL producir el mismo estado, y entre la copia del servidor y la de la cola usar la del servidor",
+      "WHEN la defensa anota un lanzador nuevo THE SYSTEM SHALL cargarle solo los bateadores con `pos` mayor que su `tras_pos`, y aplicarlo aunque se anote después del tercer out",
+      "WHEN a una mitad anterior le faltan outs, aunque no tenga ninguna jugada THE SYSTEM SHALL incluirla en `incompletas` y no declarar el final automático",
+      "WHEN el local pasa al frente en la baja de la última entrada THE SYSTEM SHALL terminar el juego con motivo `dejado_en_terreno`",
+      "WHEN una corrección manda a un corredor a una base ocupada THE SYSTEM SHALL dejar quieto al que ya estaba, parar al otro en la base libre más adelantada antes de esa y avisar `base_ocupada`",
+      "WHEN se anula una jugada THE SYSTEM SHALL producir el mismo estado que sin ella, salvo la lista `anuladas`"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm test -- tests/unit/juego.test.js"
+    ],
+    "checkpoint": "step-03-motor",
+    "files": ["src/motor/fusion.js", "src/motor/juego.js", "src/motor/construir.js", "src/motor/narracion.js", "tests/unit/juego.test.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T4",
+    "title": "Paridad y regresiones",
+    "epic": "01-base",
+    "dependencies": ["E1-T3"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN se corre la secuencia de `seed()` en los dos motores THE SYSTEM SHALL dar iguales marcador, línea, hits, errores, dejados, bateo y pitcheo",
+      "WHEN fast-check genera juegos válidos al azar con turnos, corredores y cambios THE SYSTEM SHALL dar el mismo resultado en los dos motores, salvo WHIP y los textos del relato",
+      "WHEN se reproduce cualquier juego generado THE SYSTEM SHALL cumplir que las carreras de cada equipo son la suma de su línea, de las anotadas por sus jugadores y de las permitidas por los lanzadores rivales",
+      "WHEN un sencillo impulsa a un corredor THE SYSTEM SHALL darle la impulsada al bateador de ese turno y no al siguiente",
+      "WHEN un corredor roba con otro jugador al bate THE SYSTEM SHALL sumar `SB` solo al corredor",
+      "WHEN el tercer out cierra la mitad THE SYSTEM SHALL contárselo al lanzador que estaba en la lomita"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm test -- tests/paridad tests/unit"
+    ],
+    "checkpoint": "step-04-paridad",
+    "files": ["src/motor/promedios.js", "tests/paridad/motor-viejo.js", "tests/paridad/paridad.test.js", "tests/paridad/propiedades.test.js", "tests/unit/regresiones.test.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T5",
+    "title": "Esquema de la base",
+    "epic": "01-base",
+    "dependencies": ["E1-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN se aplican el preludio y la primera migración a una base vacía THE SYSTEM SHALL crear sin error todas las tablas que declara `0001_esquema.sql`",
+      "WHEN se guardan dos jugadas con el mismo juego, equipo, media y `pos` THE SYSTEM SHALL rechazar la segunda por `jugadas_pos_unica`",
+      "WHEN un juego usa un equipo de otra liga THE SYSTEM SHALL rechazarlo por llave foránea",
+      "WHEN se marca una segunda temporada `actual` en la misma liga THE SYSTEM SHALL rechazarla",
+      "WHEN se pone marcador oficial sin motivo THE SYSTEM SHALL rechazarlo por `juegos_oficial`"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm test -- tests/bd/esquema.test.js"
+    ],
+    "checkpoint": "step-05-esquema",
+    "files": ["supabase/migrations/0001_esquema.sql", "tests/bd/preludio.sql", "tests/bd/apoyo-bd.js", "tests/bd/esquema.test.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T1",
+    "title": "Permisos y funciones",
+    "epic": "02-datos-y-liga",
+    "dependencies": ["E1-T5"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN el manager visitante inserta un `turno` en una media impar o con un jugador de otro equipo THE SYSTEM SHALL rechazarlo con `no_es_tu_mitad` o con `jugador_ajeno`",
+      "WHEN un lector, el rival, una persona sin membresía o `anon` intenta insertar, cambiar o borrar una jugada ajena THE SYSTEM SHALL dejar la tabla igual, y a los dos últimos no devolverles ninguna fila de la liga",
+      "WHEN se corrige o anula una jugada vieja, aunque su jugador ya esté en otro equipo THE SYSTEM SHALL aceptarlo y guardar en `jugadas_historial` los datos anteriores y quién lo hizo",
+      "WHEN cambian los equipos de un juego programado THE SYSTEM SHALL borrar sus alineaciones y suplentes, e `iniciar_juego` responder `falta_alineacion` hasta que cada equipo guarde la suya",
+      "WHEN se repite un código de invitación, un manager archiva su equipo o se reabre un juego de un equipo con otro en vivo THE SYSTEM SHALL rechazarlo con `codigo_invalido`, `sin_permiso` y `equipo_ocupado`, en ese orden",
+      "WHEN se llama `borrar_programados` y hay un juego con jugadas THE SYSTEM SHALL conservar ese juego, y conservar el marcador oficial al cerrar y reabrir"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm test -- tests/bd"
+    ],
+    "checkpoint": "step-06-permisos",
+    "files": ["supabase/migrations/0002_permisos.sql", "tests/bd/permisos.test.js", "tests/bd/funciones.test.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T2",
+    "title": "Capa de datos",
+    "epic": "02-datos-y-liga",
+    "dependencies": ["E2-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN se comparan los dos backends THE SYSTEM SHALL encontrar en ambos todos los nombres de `METODOS` como funciones",
+      "WHEN se crea el backend de Supabase sin variables THE SYSTEM SHALL devolver `estaConfigurado()` falso sin lanzar error",
+      "WHEN se envía dos veces la misma jugada al backend de prueba THE SYSTEM SHALL guardar una sola fila y no fallar",
+      "WHEN el rival envía una jugada de la mitad ajena al backend de prueba THE SYSTEM SHALL fallar con `no_es_tu_mitad`",
+      "WHEN `enLinea()` es falso THE SYSTEM SHALL fallar con `sin_senal` en todo método de red y no escribir nada",
+      "WHEN no hay red y la persona ya había entrado THE SYSTEM SHALL devolver su `sesion()` en los dos backends sin hacer ninguna petición"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm test -- tests/unit/contrato.test.js tests/unit/memoria.test.js"
+    ],
+    "checkpoint": "step-07-datos",
+    "files": ["src/datos/contrato.js", "src/datos/memoria.js", "src/datos/supabase.js", "tests/unit/contrato.test.js", "tests/unit/memoria.test.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T3",
+    "title": "Cola sin señal y envío",
+    "epic": "02-datos-y-liga",
+    "dependencies": ["E1-T3", "E2-T2"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN se agregan 20 jugadas seguidas con el servidor lento THE SYSTEM SHALL guardarlas todas, en orden y sin repetir",
+      "WHEN el servidor guardó la jugada pero la respuesta se perdió THE SYSTEM SHALL contarla como enviada al reintentar",
+      "WHEN no hay señal THE SYSTEM SHALL conservar la cola en IndexedDB, y enviarla al volver sin que nadie toque nada",
+      "WHEN otro teléfono ya anotó un turno en esa `pos` THE SYSTEM SHALL poner la jugada en `rechazadas` con `pos_ocupada`",
+      "WHEN el servidor rechaza una jugada porque el juego se cerró THE SYSTEM SHALL dejarla en `rechazadas`, seguir con la próxima y, reabierto el juego, guardarla con `reintentar`",
+      "WHEN una lectura falla con `sin_senal` THE SYSTEM SHALL dar la última copia de esa persona, nunca la de otra, y ninguna después de `borrar`"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm test -- tests/unit/sincronizador.test.js"
+    ],
+    "checkpoint": "step-08-cola",
+    "files": ["src/sinc/cola.js", "src/sinc/copias.js", "src/sinc/sincronizador.js", "src/sinc/en-vivo.js", "tests/unit/sincronizador.test.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T4",
+    "title": "Entrar, invitar y ajustar",
+    "epic": "02-datos-y-liga",
+    "dependencies": ["E2-T3"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN una persona nueva abre un enlace de invitación, se registra y lo canjea THE SYSTEM SHALL dejarla en la liga con el rol del código",
+      "WHEN alguien entra sin invitación THE SYSTEM SHALL pedirle un código y no mostrar ningún equipo ni juego",
+      "WHEN la clave es incorrecta THE SYSTEM SHALL mostrar `Correo o clave incorrectos.` en una región `role=\"alert\"`",
+      "WHEN un manager abre Ajustes THE SYSTEM SHALL no mostrarle reglas, invitaciones ni miembros",
+      "WHEN hay una jugada rechazada THE SYSTEM SHALL mostrar la lista `No se pudo guardar` con `Reintentar` y `Descartar`, y avisar antes de `Salir`",
+      "WHEN se construye la versión de producción THE SYSTEM SHALL no contener el texto `BACKEND_DE_PRUEBA_EN_MEMORIA` en `dist`"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm run test:e2e -- tests/e2e/humo.spec.js tests/e2e/entrar.spec.js",
+      "grep -rq BACKEND_DE_PRUEBA_EN_MEMORIA dist-e2e",
+      "status=0; grep -rq BACKEND_DE_PRUEBA_EN_MEMORIA dist || status=$?; test \"$status\" -eq 1"
+    ],
+    "checkpoint": "step-09-entrar",
+    "files": ["src/main.js", "src/pantallas/piezas.js", "src/pantallas/entrar.js", "src/pantallas/ajustes.js", "tests/e2e/entrar.spec.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T5",
+    "title": "Equipos y fotos",
+    "epic": "02-datos-y-liga",
+    "dependencies": ["E2-T4"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN un manager agrega un jugador a su equipo THE SYSTEM SHALL mostrarlo en el plantel, también después de recargar",
+      "WHEN se archiva un jugador THE SYSTEM SHALL conservar su fila y sus jugadas, y ofrecer `Reactivar`",
+      "WHEN un manager abre otro equipo THE SYSTEM SHALL no mostrar ningún botón de edición",
+      "WHEN se sube una foto grande THE SYSTEM SHALL guardar un JPEG de 160 por 160 px",
+      "WHEN el archivo elegido no es una imagen THE SYSTEM SHALL mostrar `Ese archivo no es una foto.` y no guardar nada"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm run test:e2e -- tests/e2e/equipos.spec.js"
+    ],
+    "checkpoint": "step-10-equipos",
+    "files": ["src/pantallas/equipos.js", "src/nucleo/imagenes.js", "tests/e2e/equipos.spec.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T1",
+    "title": "Calendario y temporadas",
+    "epic": "03-juego-y-publicacion",
+    "dependencies": ["E2-T5"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN son las 8:30 p. m. del 23 de diciembre de 2026 en Santo Domingo THE SYSTEM SHALL proponer la fecha `2026-12-23`",
+      "WHEN se genera una vuelta entre equipos THE SYSTEM SHALL enfrentar cada par una sola vez y no repetir un equipo en la misma jornada",
+      "WHEN el admin borra los juegos sin jugar THE SYSTEM SHALL conservar todo juego que tenga jugadas",
+      "WHEN se exporta el calendario THE SYSTEM SHALL entregar un archivo que empieza con `%PDF-` y otro con la firma PNG",
+      "WHEN un manager abre el calendario THE SYSTEM SHALL mostrar los juegos sin botones para crear, generar o borrar"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm test -- tests/unit/calendario.test.js",
+      "npm run test:e2e -- tests/e2e/calendario.spec.js"
+    ],
+    "checkpoint": "step-11-calendario",
+    "files": ["src/nucleo/calendario.js", "src/nucleo/exportar.js", "src/pantallas/calendario.js", "tests/unit/calendario.test.js", "tests/e2e/calendario.spec.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T2",
+    "title": "Anotar al bate",
+    "epic": "03-juego-y-publicacion",
+    "dependencies": ["E1-T4", "E3-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN el manager al bate toca `Sencillo` con las bases vacías THE SYSTEM SHALL guardar la jugada con ese único toque y poner al bateador en primera",
+      "WHEN se guarda un jonrón con un corredor en base THE SYSTEM SHALL sumar 2 carreras, 2 impulsadas y mostrar en el relato quién anotó",
+      "WHEN se tocan 5 resultados seguidos con 500 ms de atraso en el servidor y luego `Deshacer` 3 veces THE SYSTEM SHALL terminar en `Todo guardado` con las 5 jugadas en la base, las 3 últimas anuladas y a la vista tachadas",
+      "WHEN se recarga la página sin señal con un juego en vivo abierto THE SYSTEM SHALL volver a mostrar ese juego con su marcador y `Sin señal`, y dejar seguir anotando",
+      "WHEN dos corredores quedan en la misma base en la hoja THE SYSTEM SHALL mostrar el mensaje y dejar `Guardar` apagado",
+      "WHEN la liga no permite robos THE SYSTEM SHALL no ofrecer robo ni atrapado robando"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm run test:e2e -- tests/e2e/anotar.spec.js"
+    ],
+    "checkpoint": "step-12-anotar",
+    "files": ["src/pantallas/juego.js", "src/juego/alineacion.js", "src/juego/al-bat.js", "src/juego/diamante.js", "tests/e2e/anotar.spec.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T3",
+    "title": "Defensa, rival y correcciones",
+    "epic": "03-juego-y-publicacion",
+    "dependencies": ["E3-T2"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un manager guarda una jugada THE SYSTEM SHALL mostrarla en la página del rival, con quién anotó, sin recargar",
+      "WHEN el rival mira la mitad ajena THE SYSTEM SHALL no ofrecerle botones de resultado, `Deshacer` ni corregir",
+      "WHEN se corrige una jugada de una entrada anterior THE SYSTEM SHALL recalcular el marcador en las dos páginas y mostrar quién la cambió",
+      "WHEN faltan jugadas del rival y se toca `Empezar nuestra mitad` dos veces THE SYSTEM SHALL dejar anotar en la mitad siguiente y mostrar `Faltan jugadas de` con el nombre del rival",
+      "WHEN el admin pone un marcador oficial con motivo y se recarga la página THE SYSTEM SHALL mostrar ese marcador, el motivo y la palabra `Oficial`",
+      "WHEN se va a cerrar un juego con jugadas por llegar o por enviar THE SYSTEM SHALL avisarlo antes, y una vez cerrado ofrecer `Reabrir` solo al administrador"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm run test:e2e -- tests/e2e/anotar.spec.js tests/e2e/rival.spec.js"
+    ],
+    "checkpoint": "step-13-rival",
+    "files": ["src/pantallas/juego.js", "src/juego/defensa.js", "src/juego/corregir.js", "src/juego/cerrar.js", "tests/e2e/rival.spec.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T4",
+    "title": "Posiciones y estadísticas",
+    "epic": "03-juego-y-publicacion",
+    "dependencies": ["E3-T3"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN dos equipos empatan en PCT y uno ganó el juego entre ellos THE SYSTEM SHALL poner primero al que ganó",
+      "WHEN un juego tiene marcador oficial THE SYSTEM SHALL usarlo en las posiciones y no cambiar los promedios de los jugadores",
+      "WHEN un bateador no llega al mínimo de turnos THE SYSTEM SHALL dejarlo fuera del ranking de AVG y mostrarlo en Stats",
+      "WHEN se cierra un juego anotado en la app THE SYSTEM SHALL reflejarlo en posiciones y líderes sin ningún paso manual",
+      "WHEN la temporada no tiene juegos THE SYSTEM SHALL mostrar un texto de lista vacía y ningún `NaN`"
+    ],
+    "verify": [
+      "npm run format:check",
+      "npm run lint",
+      "npm test -- tests/unit/temporada.test.js",
+      "npm run test:e2e -- tests/e2e/humo.spec.js tests/e2e/estadisticas.spec.js"
+    ],
+    "checkpoint": "step-14-estadisticas",
+    "files": ["src/motor/temporada.js", "src/pantallas/liga.js", "src/pantallas/stats.js", "tests/unit/temporada.test.js", "tests/e2e/estadisticas.spec.js"],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T5",
+    "title": "Sin señal, accesibilidad y publicación",
+    "epic": "03-juego-y-publicacion",
+    "dependencies": ["E3-T4"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN se anotan jugadas sin señal y se recarga la página THE SYSTEM SHALL abrir la app, conservar las jugadas y mostrar `Sin señal`",
+      "WHEN vuelve la señal THE SYSTEM SHALL enviar todo sin que nadie toque nada y mostrar `Todo guardado`",
+      "WHEN se revisa cada pantalla principal THE SYSTEM SHALL tener nombre accesible en todo botón, enlace y campo, y un solo título de nivel 1",
+      "WHEN se revisa la pantalla de anotar a 390 px THE SYSTEM SHALL dar 48 px o más de alto y ancho a cada botón de resultado y de base",
+      "WHEN se calcula el contraste del texto en claro y oscuro THE SYSTEM SHALL dar 4.5 a 1 o más",
+      "WHEN una hoja se abre y se cierra con el teclado THE SYSTEM SHALL devolver el foco al botón que la abrió"
+    ],
+    "verify": [
+      "npm run verificar",
+      "grep -q 'path: dist' .github/workflows/publicar.yml",
+      "grep -q '^## 5. Juego piloto' docs/puesta-en-marcha.md",
+      "status=0; grep -rqF -e '.skip(' -e '.only(' tests || status=$?; test \"$status\" -eq 1"
+    ],
+    "checkpoint": "step-15-publicacion",
+    "files": ["tests/e2e/sin-senal.spec.js", "tests/e2e/accesibilidad.spec.js", ".github/workflows/publicar.yml", "docs/puesta-en-marcha.md"],
+    "status": "pending"
+  }
+]

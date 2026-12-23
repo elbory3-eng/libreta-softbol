@@ -1,0 +1,38 @@
+{
+  "name": "libreta-softbol",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --bypass-lock --host 127.0.0.1 --port 4173 --strictPort",
+    "build:e2e": "vite build --mode e2e --outDir dist-e2e",
+    "preview:e2e": "vite preview --bypass-lock --outDir dist-e2e --host 127.0.0.1 --port 4174 --strictPort",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verificar": "npm run format:check && npm run lint && npm test && npm run test:e2e"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "idb": "8.0.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "eslint": "10.17.0",
+    "fake-indexeddb": "6.2.9",
+    "fast-check": "5.0.1",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Libreta de Softbol",
+  "short_name": "Libreta",
+  "description": "Anotación en vivo, posiciones y estadísticas de la liga de softbol.",
+  "lang": "es-DO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f0",
+  "theme_color": "#1f6b3a",
+  "icons": [
+    {
+      "src": "./icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

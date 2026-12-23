@@ -1,0 +1,10 @@
+blueprints/
+referencia/
+dist/
+dist-e2e/
+playwright-report/
+test-results/
+.claude/
+package-lock.json
+*.md
+*.html
