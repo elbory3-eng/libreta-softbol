@@ -11,6 +11,7 @@ let serie = 0;
  * decir «se enviará» sería mentira.
  */
 export function mensajeDe(error) {
+  if (error.aviso) return error.aviso;
   if (!error.codigo) console.error(error);
   if (error.codigo === 'sin_senal') return 'Sin señal. Intenta otra vez cuando vuelva.';
   return CODIGOS[error.codigo] ?? CODIGOS.desconocido;
@@ -23,19 +24,23 @@ export function repintar(nodo, hijos) {
   if (id) document.getElementById(id)?.focus({ preventScroll: true });
 }
 
-/** Botón que se apaga mientras termina lo que hace. */
+/**
+ * Botón que no repite lo que hace mientras termina. No usa `disabled` para eso: quien va con teclado
+ * perdería el foco.
+ */
 export function boton(texto, alTocar, clase = '', atributos = {}) {
-  const nodo = el('button', { class: `btn ${clase}`.trim(), type: 'button', text: texto });
-  for (const [nombre, valor] of Object.entries(atributos)) nodo.setAttribute(nombre, valor);
-  nodo.addEventListener('click', async () => {
-    nodo.disabled = true;
+  let ocupado = false;
+  const onclick = async () => {
+    if (ocupado) return;
+    ocupado = true;
     try {
       await alTocar();
     } finally {
-      nodo.disabled = false;
+      ocupado = false;
     }
-  });
-  return nodo;
+  };
+  const base = { class: `btn ${clase}`.trim(), type: 'button', text: texto, onclick };
+  return el('button', { ...base, ...atributos });
 }
 
 /** Pide un segundo toque en 4 segundos. `pregunta` puede decir qué se pierde. */
@@ -114,7 +119,7 @@ export function formulario({ hijos, texto, alEnviar, clase = '', extras = [] }) 
     try {
       await alEnviar();
     } catch (fallo) {
-      decir(fallo.aviso ?? mensajeDe(fallo));
+      decir(mensajeDe(fallo));
     } finally {
       enviar.disabled = false;
     }

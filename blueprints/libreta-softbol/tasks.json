@@ -271,7 +271,7 @@
     ],
     "checkpoint": "step-12-anotar",
     "files": ["src/pantallas/juego.js", "src/juego/alineacion.js", "src/juego/al-bat.js", "src/juego/diamante.js", "tests/e2e/anotar.spec.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T3",

@@ -561,6 +561,31 @@ th[aria-sort] {
   font-size: 14px;
 }
 
+.relato {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.feed .texto {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.marcador td {
+  padding-inline: 6px;
+}
+
+.marcador th[scope='row'] {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--fg);
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .feed.anulada {
   text-decoration: line-through;
   color: var(--muted);
