@@ -1,4 +1,4 @@
-import { conLlegadas, conPendientes } from './cola.js';
+import { conLlegadas, conPendientes, deJuego } from './cola.js';
 
 const AGRUPAR_MS = 250;
 const SONDEO_MS = 10000;
@@ -25,7 +25,7 @@ export function abrirJuego({ datos, sinc, juegoId, alCambiar }) {
 
   function emitir() {
     if (!abierto || (!vista && !error)) return;
-    const jugadas = vista ? conPendientes(vista.jugadas, sinc.entradas()) : [];
+    const jugadas = vista ? conPendientes(vista.jugadas, deJuego(sinc, juegoId)) : [];
     alCambiar({ juego: null, alineaciones: [], anotadores: [], ...vista, jugadas, error });
   }
 

@@ -1,6 +1,8 @@
+import { marcador, reproducir } from '../motor/juego.js';
 import { fechaBonita, porFecha } from '../nucleo/calendario.js';
 import { el } from '../nucleo/dom.js';
 import { calendarioPdf, calendarioPng, compartirArchivo } from '../nucleo/exportar.js';
+import { leerJugadas } from '../sinc/temporada.js';
 import { botonesDeAdmin, hojaJuego, hojaTemporada } from './calendario-admin.js';
 import {
   aviso,
@@ -79,7 +81,27 @@ export function pintar(raiz, ctx) {
     const juegos = temporada
       ? await ctx.datos.listar('juegos', { temporada_id: temporada.id }, ['fecha', 'hora'])
       : [];
-    return { temporadas, temporada, equipos, juegos };
+    const { liga } = ctx.perfil;
+    const { jugadasPorJuego, alineacionesPorJuego } = await leerJugadas({
+      datos: ctx.datos,
+      sinc: ctx.sinc,
+      ligaId: liga.id,
+      juegos,
+    });
+    const marcadores = new Map(
+      juegos
+        .filter((j) => jugadasPorJuego[j.id])
+        .map((juego) => {
+          const estado = reproducir({
+            juego,
+            jugadas: jugadasPorJuego[juego.id],
+            alineaciones: alineacionesPorJuego[juego.id] ?? [],
+            reglas: liga,
+          });
+          return [juego.id, marcador(juego, estado)];
+        }),
+    );
+    return { temporadas, temporada, equipos, juegos, marcadores };
   }
 
   function elegirVista({ temporadas, temporada, equipos }) {
@@ -127,11 +149,12 @@ export function pintar(raiz, ctx) {
   }
 
   function pintarTodo(vista) {
-    const { temporada, equipos, juegos } = vista;
+    const { temporada, equipos, juegos, marcadores } = vista;
     if (!temporada) return [el('p', { class: 'empty', text: 'Todavía no hay temporadas.' })];
     const nombreDe = nombresDe(equipos);
     const refrescar = () => bloque.refrescar();
-    const tarjeta = (juego) => tarjetaJuego({ juego, nombreDe });
+    const tarjeta = (juego) =>
+      tarjetaJuego({ juego, nombreDe, marcador: marcadores.get(juego.id) });
     const conBotones = (juego) => {
       if (!admin) return tarjeta(juego);
       const de = `${nombreDe(juego, 0)} en ${nombreDe(juego, 1)}`;

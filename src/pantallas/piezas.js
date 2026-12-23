@@ -225,14 +225,14 @@ export function nombresDe(equipos) {
   };
 }
 
-/** @param {{juego: object, nombreDe: Function, marcador?: [number, number]|null}} o */
-export function tarjetaJuego({ juego, nombreDe, marcador = null }) {
+/** @param {{juego: object, nombreDe: Function, marcador?: [number, number]|null, detalle?: string}} o */
+export function tarjetaJuego({ juego, nombreDe, marcador = null, detalle }) {
   const jornada = juego.jornada ? `Jornada ${juego.jornada} · ` : '';
   const final = juego.estado === 'final' ? el('span', { class: 'tag', text: 'FINAL' }) : null;
   return el('a', { class: 'card game', href: `#/juego/${juego.id}` }, [
     el('span', {}, [
       el('strong', { text: `${nombreDe(juego, 0)} en ${nombreDe(juego, 1)}` }),
-      el('div', { class: 'mini', text: `${jornada}${horaYCancha(juego)}` }),
+      el('div', { class: 'mini', text: detalle ?? `${jornada}${horaYCancha(juego)}` }),
     ]),
     el('span', { class: 'score' }, [
       juego.estado === 'en_vivo' ? etiquetaVivo() : final,

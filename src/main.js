@@ -6,7 +6,10 @@ import { abrirLibreta, crearCola } from './sinc/cola.js';
 import { conCopias, crearCopias, precargar } from './sinc/copias.js';
 import { crearSincronizador } from './sinc/sincronizador.js';
 
-const MODULOS = import.meta.glob(['./pantallas/*.js', '!./pantallas/{piezas,calendario-admin}.js']);
+const MODULOS = import.meta.glob([
+  './pantallas/*.js',
+  '!./pantallas/{piezas,calendario-admin,temporada-vista}.js',
+]);
 
 export const PANTALLAS = [
   { ruta: 'liga', modulo: 'liga', titulo: 'Liga', menu: true },

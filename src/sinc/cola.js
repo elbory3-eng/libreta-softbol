@@ -45,6 +45,10 @@ export function crearCola(db) {
   };
 }
 
+/** Lo de un solo juego: la cola puede llevar jugadas de varios. */
+export const deJuego = (sinc, juegoId) =>
+  sinc.entradas().filter((e) => (e.juego_id ?? e.fila.juego_id) === juegoId);
+
 /**
  * Las filas del servidor como quedarán cuando se envíe la cola. Lo rechazado no cuenta: está en
  * «No se pudo guardar».

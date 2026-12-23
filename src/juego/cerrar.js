@@ -15,6 +15,7 @@ import {
   repintar,
   selector,
 } from '../pantallas/piezas.js';
+import { deJuego } from '../sinc/cola.js';
 import { equipoDe } from './mesa.js';
 
 /** Equipos con mitades sin terminar que el juego ya dejó atrás. */
@@ -25,11 +26,6 @@ export function equiposQueFaltan({ juego, estado }, nombreDe) {
   return [...new Set(nombres)];
 }
 
-/** Jugadas de este juego que este teléfono todavía no pudo guardar. */
-function sinGuardar(sinc, juegoId) {
-  return sinc.entradas().filter((e) => (e.juego_id ?? e.fila.juego_id) === juegoId).length;
-}
-
 function hojaCerrar({ ctx, mesa, nombreDe }) {
   const t = mesa.actual();
   const { juego, estado } = t;
@@ -37,7 +33,7 @@ function hojaCerrar({ ctx, mesa, nombreDe }) {
   const avisos = el('div', { class: 'list', role: 'status' });
   const revisar = () => {
     const ahora = mesa.actual();
-    const n = sinGuardar(ctx.sinc, juego.id);
+    const n = deJuego(ctx.sinc, juego.id).length;
     const textos = equiposQueFaltan(ahora, nombreDe).map(
       (equipo) => `Faltan jugadas de ${equipo} por llegar.`,
     );

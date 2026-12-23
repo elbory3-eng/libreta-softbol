@@ -399,6 +399,19 @@ th[aria-sort] {
   gap: 8px;
 }
 
+.leaders ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.leaders h3 {
+  margin-top: 0;
+}
+
+.vivo-ahora {
+  margin-bottom: 8px;
+}
+
 .av {
   border-radius: 50%;
   object-fit: cover;
@@ -576,7 +589,7 @@ th[aria-sort] {
   padding-inline: 6px;
 }
 
-.marcador th[scope='row'] {
+th[scope='row'] {
   text-transform: none;
   letter-spacing: 0;
   font-size: 14px;

@@ -416,6 +416,16 @@ describe('juego abierto', () => {
     expect(new Set(conElla)).toEqual(new Set([1]));
   });
 
+  it('lo pendiente de otro juego no se mete en este', async () => {
+    const { sinc, ultima } = await abrir();
+    red.hay = false;
+    const deOtro = insertar(1);
+    deOtro.fila = { ...deOtro.fila, juego_id: uuid(5, 99) };
+    await sinc.agregar(deOtro);
+    await sinc.agregar(insertar(2));
+    expect(ultima().jugadas.map((j) => j.id)).toEqual([uuid(8, 2)]);
+  });
+
   it('una enviada justo antes de perder la señal sigue ahí sin red', async () => {
     const { sinc, juego, ultima } = await abrir();
     await sinc.agregar(insertar(1));

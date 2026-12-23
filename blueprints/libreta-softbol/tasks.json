@@ -317,7 +317,7 @@
     ],
     "checkpoint": "step-14-estadisticas",
     "files": ["src/motor/temporada.js", "src/pantallas/liga.js", "src/pantallas/stats.js", "tests/unit/temporada.test.js", "tests/e2e/estadisticas.spec.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T5",
