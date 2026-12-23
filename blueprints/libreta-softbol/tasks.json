@@ -41,7 +41,7 @@
     ],
     "checkpoint": "step-02-movimientos",
     "files": ["src/motor/resultados.js", "src/motor/movimientos.js", "tests/unit/resultados.test.js", "tests/unit/movimientos.test.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T3",
