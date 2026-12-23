@@ -87,8 +87,9 @@ test('anular, restaurar y agregar una que faltó', async ({ context }) => {
 
   await renglon(visita, 'Ponche').getByRole('button', { name: 'Corregir' }).click();
   await tocar(visita, 'Agregar una que faltó');
-  await visita.getByLabel('Resultado').selectOption('HR');
-  await tocar(visita, 'Agregar');
+  const hoja = visita.getByRole('dialog', { name: 'Agregar una que faltó' });
+  await hoja.getByLabel('Resultado').selectOption('HR');
+  await hoja.getByRole('button', { name: 'Agregar', exact: true }).click();
   await expect(total(visita, 0)).toHaveText('2');
   await guardado(visita);
   const { tablas } = await leerBase(visita);
@@ -237,6 +238,8 @@ test('un suplente autorizado anota por ese equipo', async ({ context }) => {
 test('deshacer una jugada que el servidor rechazó no deja nada colgado', async ({ context }) => {
   const { visita, demo, ruta } = await dosPaginas(context);
   await tocar(visita, 'Jonrón');
+  // Primero que se vea: el «Todo guardado» de antes del toque no cuenta.
+  await expect(total(visita, 0)).toHaveText('1');
   await guardado(visita);
   await context.setOffline(true);
   await tocar(visita, 'Jonrón');

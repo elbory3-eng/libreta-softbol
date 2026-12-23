@@ -14,6 +14,7 @@ test('un juego entero sin señal: anotar, recargar, mirar la liga y recuperar', 
   const errores = [];
   page.on('pageerror', (error) => errores.push(error.message));
   await tocar(page, 'Jonrón');
+  await expect(page.locator('.feed', { hasText: 'Jonrón' })).toBeVisible();
   await expect(envio(page)).toHaveText('Todo guardado');
   await page.evaluate(() => navigator.serviceWorker.ready);
 

@@ -60,6 +60,7 @@ test('cinco toques seguidos con el servidor lento y tres veces Deshacer', async 
   await expect(page.locator('.feed:not(.anulada)')).toHaveCount(5);
   await expect(page.locator('.estado-sinc')).toContainText('por enviar');
   for (let i = 0; i < 3; i += 1) await tocar(page, 'Deshacer');
+  await expect(page.locator('.feed:not(.anulada)')).toHaveCount(2);
   await guardado(page);
 
   const filas = (await jugadas(page)).sort((a, b) => a.pos - b.pos);
@@ -100,6 +101,7 @@ test('recargar sin señal devuelve el juego y deja seguir anotando', async ({ co
   const demo = await sembrar(context, { estado: 'en_vivo' });
   const page = await abrir(context, demo);
   await tocar(page, 'Jonrón');
+  await expect(total(page, 0)).toHaveText('1');
   await guardado(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);

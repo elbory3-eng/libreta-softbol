@@ -26,6 +26,7 @@ test('al cerrar un juego sale solo en posiciones y líderes', async ({ context }
   const page = await abrirComo(context, demo.ids.managers[0], `#/juego/${demo.ids.juego}`);
   await tocar(page, 'Jonrón');
   await tocar(page, 'Ponche');
+  await expect(page.locator('.feed', { hasText: 'Ponche' })).toBeVisible();
   await expect(page.locator('.estado-sinc')).toHaveText('Todo guardado');
 
   await page.getByRole('link', { name: 'Liga', exact: true }).click();
@@ -120,6 +121,7 @@ test('el oficial cambia las posiciones y no los promedios', async ({ context }) 
   const demo = await sembrar(context, { estado: 'en_vivo' });
   const page = await abrirComo(context, demo.ids.managers[0], `#/juego/${demo.ids.juego}`);
   await tocar(page, 'Jonrón');
+  await expect(page.locator('.feed', { hasText: 'Jonrón' })).toBeVisible();
   await expect(page.locator('.estado-sinc')).toHaveText('Todo guardado');
   await page.evaluate((clave) => {
     const base = JSON.parse(localStorage.getItem(clave));
