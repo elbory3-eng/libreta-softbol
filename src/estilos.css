@@ -123,7 +123,6 @@ h3 {
 
 nav {
   display: flex;
-  gap: 4px;
   margin: 14px 0;
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
@@ -133,8 +132,8 @@ nav a {
   flex: 1 0 auto;
   border-bottom: 3px solid transparent;
   color: var(--muted);
-  font: 600 14px var(--font-head);
-  padding: 12px 10px;
+  font: 600 13px var(--font-head);
+  padding: 12px 4px;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
@@ -236,6 +235,10 @@ input[type='radio'] {
   padding: 12px 14px;
 }
 
+.card > h2:first-child {
+  margin-top: 0;
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -335,6 +338,12 @@ input[type='radio'] {
   font-weight: 600;
 }
 
+.sub + .banner,
+dialog.hoja form + .row,
+dialog.hoja form ~ .btn {
+  margin-top: 8px;
+}
+
 .tablebox {
   overflow-x: auto;
   background: var(--surface);
@@ -383,7 +392,12 @@ td:first-child {
   background: var(--surface);
 }
 
-tr + tr td {
+tbody th {
+  border-bottom: 0;
+}
+
+tr + tr td,
+tr + tr th {
   border-top: 1px solid var(--line);
 }
 
@@ -500,7 +514,7 @@ th[aria-sort] {
 
 .diamante {
   width: 168px;
-  height: 168px;
+  height: 112px;
   position: relative;
 }
 
@@ -567,8 +581,11 @@ th[aria-sort] {
 }
 
 .feed {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-columns: auto;
+  align-items: center;
+  gap: 2px 8px;
   padding: 8px 0;
   border-top: 1px solid var(--line);
   font-size: 14px;
@@ -580,8 +597,16 @@ th[aria-sort] {
   padding: 0;
 }
 
+.feed > .btn {
+  grid-row: 1 / span 2;
+}
+
+.feed > .note {
+  grid-row: 2;
+  grid-column: 1;
+}
+
 .feed .texto {
-  flex: 1;
   overflow-wrap: anywhere;
 }
 
@@ -639,4 +664,8 @@ dialog.hoja .btn {
     transition: none !important;
     animation: none !important;
   }
+}
+
+.juego > div:first-child {
+  margin-bottom: 10px;
 }

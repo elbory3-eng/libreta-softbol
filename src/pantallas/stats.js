@@ -21,8 +21,9 @@ const TABLAS = {
     titulo: 'Bateo',
     clave: 'AVG',
     columnas: [
+      ['AVG', 'AVG', tresDecimales],
       ...enteras('G PA AB R H 2B 3B HR RBI BB HBP K SB CS SF SH ROE GDP'),
-      ...['AVG', 'OBP', 'SLG', 'OPS'].map((c) => [c, c, tresDecimales]),
+      ...['OBP', 'SLG', 'OPS'].map((c) => [c, c, tresDecimales]),
     ],
   },
   pitcheo: {
@@ -30,19 +31,19 @@ const TABLAS = {
     clave: 'ERA',
     subiendo: true,
     columnas: [
+      ['ERA', 'ERA', dosDecimales],
       ...enteras('G'),
       ['JG', 'W', entero],
       ['JP', 'L', entero],
       ['IP', 'O', (n) => `${Math.floor(n / 3)}.${n % 3}`],
       ...enteras('BF H R ER BB HBP K HR'),
-      ['ERA', 'ERA', dosDecimales],
       ['WHIP', 'WHIP', dosDecimales],
     ],
   },
   fildeo: {
     titulo: 'Fildeo',
     clave: 'FPCT',
-    columnas: [...enteras('PO A E'), ['FPCT', 'FPCT', tresDecimales]],
+    columnas: [['FPCT', 'FPCT', tresDecimales], ...enteras('PO A E')],
   },
 };
 
