@@ -109,7 +109,7 @@
     ],
     "checkpoint": "step-05-esquema",
     "files": ["supabase/migrations/0001_esquema.sql", "tests/bd/preludio.sql", "tests/bd/apoyo-bd.js", "tests/bd/esquema.test.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T1",
