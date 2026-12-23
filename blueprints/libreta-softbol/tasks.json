@@ -132,7 +132,7 @@
     ],
     "checkpoint": "step-06-permisos",
     "files": ["supabase/migrations/0002_permisos.sql", "tests/bd/permisos.test.js", "tests/bd/funciones.test.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T2",
