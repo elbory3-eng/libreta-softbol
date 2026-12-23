@@ -87,7 +87,7 @@
     ],
     "checkpoint": "step-04-paridad",
     "files": ["src/motor/promedios.js", "tests/paridad/motor-viejo.js", "tests/paridad/paridad.test.js", "tests/paridad/propiedades.test.js", "tests/unit/regresiones.test.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T5",
