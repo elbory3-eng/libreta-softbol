@@ -155,7 +155,7 @@
     ],
     "checkpoint": "step-07-datos",
     "files": ["src/datos/contrato.js", "src/datos/memoria.js", "src/datos/supabase.js", "tests/unit/contrato.test.js", "tests/unit/memoria.test.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T3",
