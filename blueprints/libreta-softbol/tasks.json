@@ -341,6 +341,6 @@
     ],
     "checkpoint": "step-15-publicacion",
     "files": ["tests/e2e/sin-senal.spec.js", "tests/e2e/accesibilidad.spec.js", ".github/workflows/publicar.yml", "docs/puesta-en-marcha.md"],
-    "status": "pending"
+    "status": "done"
   }
 ]

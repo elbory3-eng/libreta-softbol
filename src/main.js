@@ -122,6 +122,11 @@ async function abrirSesion() {
     copias,
     alCambiar: pintarEnvio,
   });
+  nueva.sinc.escuchar((op) => {
+    // Si una jugada llegó, hay señal.
+    if (op) nueva.haySenal = true;
+    pintarEnvio();
+  });
   if (sesion) return sesion;
   sesion = nueva;
   await nueva.sinc.iniciar();
@@ -231,7 +236,16 @@ document.getElementById('saltar').addEventListener('click', (evento) => {
   principal.focus();
 });
 addEventListener('hashchange', mostrar);
-addEventListener('online', pintarEnvio);
+addEventListener('online', () => {
+  if (sesion) sesion.haySenal = true;
+  pintarEnvio();
+});
+// Con mala señal el teléfono no siempre avisa que volvió: mientras diga «Sin señal», se pregunta.
+setInterval(() => {
+  if (sesion?.perfil && !sesion.haySenal && document.visibilityState === 'visible') {
+    sesion.datos.miPerfil().catch(() => undefined);
+  }
+}, 15000);
 addEventListener('offline', pintarEnvio);
 base.alCambiarSesion((usuarioId) => {
   if (usuarioId !== (sesion?.usuarioId ?? null)) mostrar();

@@ -8,7 +8,7 @@ function acceso(raiz, ctx, registrando) {
     type: 'password',
     autocomplete: registrando ? 'new-password' : 'current-password',
     required: true,
-    minlength: registrando ? 6 : null,
+    minlength: registrando ? 8 : null,
   });
   const titulo = registrando ? 'Crear mi cuenta' : 'Entrar';
   raiz.replaceChildren(
