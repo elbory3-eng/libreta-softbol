@@ -1,12 +1,25 @@
 import { crearAlBat } from '../juego/al-bat.js';
-import { crearAlineacion, verAlineacion } from '../juego/alineacion.js';
+import { listaAvisos } from '../juego/avisos.js';
+import { crearCierre, equiposQueFaltan } from '../juego/cerrar.js';
+import { hojaCorregir, puedeCorregir } from '../juego/corregir.js';
+import { crearDefensa } from '../juego/defensa.js';
 import { crearDiamante } from '../juego/diamante.js';
+import { hojaFildeo, llevaFildeo } from '../juego/fildeo.js';
 import { relato, tablaMarcador, textoDeSituacion } from '../juego/marcador.js';
 import { crearMesa, equipoDe } from '../juego/mesa.js';
+import { crearPrevia } from '../juego/previa.js';
 import { bateadorActual } from '../motor/construir.js';
 import { fechaBonita, horaYCancha } from '../nucleo/calendario.js';
 import { el } from '../nucleo/dom.js';
-import { aviso, boton, etiquetaVivo, mensajeDe, nombresDe, repintar } from './piezas.js';
+import {
+  aviso,
+  boton,
+  botonSeguro,
+  etiquetaVivo,
+  mensajeDe,
+  nombresDe,
+  repintar,
+} from './piezas.js';
 
 const MOTIVOS = {
   regular: 'Se jugaron todas las entradas.',
@@ -15,99 +28,59 @@ const MOTIVOS = {
   cerrado: 'Cerrado antes de completar las entradas.',
 };
 
-const seccion = (nombre, hijos = []) => el('section', { 'aria-label': nombre }, hijos);
-
-function cabecera({ juego, estado }, nombreDe) {
+function cabecera(t, nombreDe) {
+  const { juego, estado, lados } = t;
   const final = juego.estado === 'final' ? el('span', { class: 'tag', text: 'FINAL' }) : null;
+  const banda = (texto) => el('p', { class: 'banner', text: texto });
+  const oficial = juego.oficial_visitante != null && `Oficial: ${juego.motivo_oficial}`;
+  const faltan = equiposQueFaltan(t, nombreDe).map((n) => `Faltan jugadas de ${n} por llegar`);
+  const soloMira = juego.estado === 'en_vivo' && !lados.length;
   return [
     el('p', {}, [el('a', { href: '#/calendario', text: '‹ Calendario' })]),
     el('h2', { text: `${nombreDe(juego, 0)} en ${nombreDe(juego, 1)}` }),
     el('p', { class: 'sub' }, [
       juego.estado === 'en_vivo' ? etiquetaVivo() : final,
       `${fechaBonita(juego.fecha)} · ${horaYCancha(juego)}`,
+      soloMira ? ' · Solo lo estás viendo' : null,
     ]),
-    juego.estado !== 'programado' && estado.terminado
-      ? el('p', { class: 'banner', role: 'status', text: MOTIVOS[estado.motivo] })
-      : null,
+    oficial ? banda(oficial) : null,
+    juego.estado !== 'programado' && estado.terminado ? banda(MOTIVOS[estado.motivo]) : null,
+    ...faltan.map(banda),
   ];
 }
 
-/** Antes de empezar: cada quien pone la suya y ve la del otro. */
-function crearPrevia({ ctx, mesa }) {
-  const nodo = seccion('Alineaciones');
-  const falla = aviso();
-  const editores = new Map();
-  let montado = '';
-  const empezar = boton('Empezar juego', async () => {
-    falla.decir('');
-    try {
-      await ctx.datos.rpc('iniciar_juego', { p_juego: mesa.actual().juego.id });
-      await mesa.refrescar();
-    } catch (error) {
-      falla.decir(mensajeDe(error));
-    }
-  });
-  const ajenas = [el('div'), el('div')];
-
-  return {
-    nodo,
-    actualizar(t, nombreDe) {
-      const { juego, lados } = t;
-      // En vivo se puede corregir hasta que haya una jugada; después se usa «Cambio de jugador».
-      const abierta =
-        juego.estado === 'programado' || (juego.estado === 'en_vivo' && !t.jugadas.length);
-      nodo.hidden = !abierta;
-      if (!abierta) return;
-      const cuales = [juego.visitante_id, juego.local_id, lados.join(), juego.estado].join('|');
-      if (cuales !== montado) {
-        montado = cuales;
-        editores.clear();
-        const bloques = [0, 1].flatMap((lado) => {
-          if (lado && !juego.local_id) return [];
-          let cuerpo = ajenas[lado];
-          if (lados.includes(lado)) {
-            const editor = crearAlineacion({
-              ctx,
-              equipoId: equipoDe(juego, lado),
-              lado,
-              alGuardar: () => mesa.refrescar(),
-            });
-            editores.set(lado, editor);
-            cuerpo = editor.nodo;
-          }
-          const titulo = `Alineación de ${nombreDe(juego, lado)}`;
-          return [
-            el('details', { class: 'card', open: true, 'data-lado': lado }, [
-              el('summary', { text: titulo }),
-              cuerpo,
-            ]),
-          ];
-        });
-        nodo.replaceChildren(
-          el('div', { class: 'list' }, [
-            ...bloques,
-            falla.nodo,
-            juego.estado === 'programado' && lados.length
-              ? el('div', { class: 'row' }, [empezar])
-              : null,
-          ]),
-        );
-      }
-      for (const [lado, editor] of editores) {
-        editor.actualizar(t);
-        const titulo = nodo.querySelector(`[data-lado="${lado}"] summary`);
-        titulo.textContent = `Alineación de ${nombreDe(juego, lado)}`;
-      }
-      for (const lado of [0, 1]) {
-        if (editores.has(lado) || (lado && !juego.local_id)) continue;
-        const { alineacion, lanzador } = t.estado;
-        ajenas[lado].replaceChildren(
-          verAlineacion(alineacion[lado], lanzador[lado], mesa.nombreDe),
-        );
-        const titulo = nodo.querySelector(`[data-lado="${lado}"] summary`);
-        titulo.textContent = `Alineación de ${nombreDe(juego, lado)}`;
-      }
-    },
+/** Lo que va al final de cada renglón del relato: quién la anotó y los botones que toquen. */
+function crearDecorado({ ctx, mesa }) {
+  return (id) => {
+    const t = mesa.actual();
+    const jugada = t.jugadas.find((j) => j.id === id);
+    if (!jugada) return [];
+    const cambio = t.cambiadas.get(id);
+    const quien = jugada.creada_por ? `Anotó ${mesa.nombreDe(jugada.creada_por)}` : 'Por enviar';
+    const nota = cambio ? `${quien} · Cambió ${mesa.nombreDe(cambio)}` : quien;
+    const ladoDefensa = 1 - (jugada.media % 2);
+    const defiendo =
+      t.juego.estado === 'en_vivo' &&
+      !jugada.anulada &&
+      llevaFildeo(jugada) &&
+      t.lados.includes(ladoDefensa) &&
+      (ladoDefensa === 0 || t.juego.local_id);
+    return [
+      el('span', { class: 'note', text: nota }),
+      defiendo
+        ? boton(
+            'Defensa',
+            () => hojaFildeo({ mesa, jugada, equipoId: equipoDe(t.juego, ladoDefensa) }),
+            'ghost sm',
+            { id: `defensa-${id}` },
+          )
+        : null,
+      puedeCorregir(t, jugada, ctx.perfil)
+        ? boton('Corregir', () => hojaCorregir({ mesa, datos: ctx.datos, jugada }), 'ghost sm', {
+            id: `corregir-${id}`,
+          })
+        : null,
+    ];
   };
 }
 
@@ -116,9 +89,15 @@ function montar(raiz, { ctx, mesa }) {
   const tabla = el('div');
   const diamante = crearDiamante(mesa);
   const situacion = el('div');
-  const jugando = el('div', { class: 'card situacion' }, [diamante.nodo, situacion]);
+  const jugando = el('section', { class: 'card situacion', 'aria-label': 'Ahora' }, [
+    diamante.nodo,
+    situacion,
+  ]);
   const alBat = crearAlBat(mesa);
+  const defensa = crearDefensa(mesa);
   const previa = crearPrevia({ ctx, mesa });
+  const cierre = crearCierre({ ctx, mesa });
+  const decorar = crearDecorado({ ctx, mesa });
   const falla = aviso();
   const deshacer = boton(
     'Deshacer',
@@ -132,7 +111,12 @@ function montar(raiz, { ctx, mesa }) {
     },
     'ghost',
   );
-  const historia = seccion('Relato');
+  const adelantar = botonSeguro('Empezar nuestra mitad', mesa.adelantar, {
+    clase: 'ghost',
+    pregunta: () => '¿Ya terminó la del otro? Toca otra vez',
+  });
+  const revisar = el('div');
+  const historia = el('section', { 'aria-label': 'Relato' });
   raiz.replaceChildren(
     arriba,
     el('div', { class: 'list' }, [
@@ -140,22 +124,41 @@ function montar(raiz, { ctx, mesa }) {
       jugando,
       alBat.nodo,
       falla.nodo,
-      el('div', { class: 'row' }, [deshacer]),
+      el('div', { class: 'row' }, [deshacer, adelantar]),
+      defensa.nodo,
       previa.nodo,
+      ...cierre.nodos,
+      revisar,
       historia,
     ]),
   );
+  let contado = '';
+
+  /** El relato se cambia solo si dice algo nuevo: repintarlo de más puede tragarse un toque. */
+  function contar(t) {
+    const { estado, jugadas, cambiadas, lados, juego } = t;
+    const quienes = jugadas.map((j) => [j.id, j.creada_por && mesa.nombreDe(j.creada_por)]);
+    const { relato: vivas, anuladas, ignoradas, avisos } = estado;
+    const partes = [vivas, anuladas, ignoradas, avisos, quienes, [...cambiadas], lados];
+    const dice = JSON.stringify([...partes, juego.estado]);
+    if (dice === contado) return;
+    contado = dice;
+    const abierto = revisar.querySelector('details')?.open;
+    repintar(revisar, listaAvisos(t, { nombreDe: mesa.nombreDe, decorar }));
+    if (abierto) revisar.querySelector('details')?.setAttribute('open', '');
+    repintar(historia, relato({ estado, decorar }));
+  }
 
   return (t) => {
     const nombreDe = nombresDe(t.equipos);
-    const { juego, estado, trabajo } = t;
-    const enVivo = juego.estado === 'en_vivo';
+    const { juego, estado, trabajo, lados } = t;
+    const jugandose = juego.estado === 'en_vivo' && !estado.terminado;
     const empezado = juego.estado !== 'programado';
     repintar(arriba, cabecera(t, nombreDe));
     tabla.hidden = !empezado;
     if (empezado) repintar(tabla, [tablaMarcador(t, (lado) => nombreDe(juego, lado))]);
-    jugando.hidden = !enVivo || estado.terminado;
-    if (!jugando.hidden) {
+    jugando.hidden = !jugandose;
+    if (jugandose) {
       const visto = trabajo ?? estado;
       const quien = trabajo ? alBat.bateador(t) : bateadorActual(visto);
       situacion.replaceChildren(...textoDeSituacion(visto, quien, mesa.nombreDe));
@@ -163,9 +166,12 @@ function montar(raiz, { ctx, mesa }) {
     }
     alBat.actualizar(t);
     deshacer.hidden = !mesa.miUltima();
+    adelantar.hidden = !jugandose || !lados.length || trabajo !== null;
+    defensa.actualizar(t);
     previa.actualizar(t, nombreDe);
+    cierre.actualizar(t, nombreDe);
     historia.hidden = !empezado;
-    if (empezado) repintar(historia, relato({ estado }));
+    if (empezado) contar(t);
   };
 }
 

@@ -1,6 +1,8 @@
 import { mediaDeTrabajo, nuevaJugada } from '../motor/construir.js';
 import { esOfensiva } from '../motor/fusion.js';
 import { reproducir } from '../motor/juego.js';
+import { nombreExterno } from '../motor/narracion.js';
+import { antesDe } from '../motor/situacion.js';
 import { abrirJuego } from '../sinc/en-vivo.js';
 
 /** Equipo que escribe las jugadas de un lado; las del rival de fuera las escribe el visitante. */
@@ -39,16 +41,30 @@ export function crearMesa({ ctx, juegoId, alCambiar }) {
   let fila = Promise.resolve();
   let pidiendoNombres = null;
   let ultimoPedido = 0;
+  /** Último cambio de cada jugada: id → quién. */
+  let cambiadas = new Map();
+  let huellas = null;
+  let pedidoCambios = 0;
 
   const nombreDe = (id) => {
+    const deFuera = nombreExterno(id);
+    if (deFuera) return deFuera;
     if (!nombres.has(id)) pedirNombres();
     return nombres.get(id) ?? 'Jugador';
   };
 
+  const partes = () => ({
+    juego: vista.juego,
+    alineaciones: vista.alineaciones,
+    jugadas: vista.jugadas,
+    reglas: ctx.perfil.liga,
+    nombreDe,
+  });
+
   function calcular() {
-    const { juego, alineaciones, anotadores, jugadas, error } = vista;
+    const { juego, anotadores, error } = vista;
     if (!juego) return { juego, error };
-    const comun = { juego, alineaciones, jugadas, reglas: ctx.perfil.liga, nombreDe };
+    const comun = partes();
     const estado = reproducir(comun);
     const lados = ladosDe(ctx.perfil, juego, anotadores);
     let media = null;
@@ -68,6 +84,7 @@ export function crearMesa({ ctx, juegoId, alCambiar }) {
       reglas: juego.reglas ?? ctx.perfil.liga,
       equipos,
       jugadores,
+      cambiadas,
     };
   }
 
@@ -85,11 +102,12 @@ export function crearMesa({ ctx, juegoId, alCambiar }) {
     pidiendoNombres = Promise.all([
       ctx.datos.listar('equipos', filtro),
       ctx.datos.listar('jugadores', filtro),
+      ctx.datos.listar('perfiles'),
     ])
-      .then(([losEquipos, losJugadores]) => {
+      .then(([losEquipos, losJugadores, perfiles]) => {
         equipos = losEquipos;
         jugadores = losJugadores;
-        for (const j of jugadores) nombres.set(j.id, j.nombre);
+        for (const persona of [...perfiles, ...jugadores]) nombres.set(persona.id, persona.nombre);
         emitir();
       })
       .catch((error) => {
@@ -97,6 +115,36 @@ export function crearMesa({ ctx, juegoId, alCambiar }) {
       })
       .finally(() => {
         pidiendoNombres = null;
+      });
+  }
+
+  /** Se pregunta quién cambió algo solo si una jugada que ya se veía dejó de ser igual. */
+  function pedirCambios() {
+    // Lo que sigue en la cola aún no tiene historial: al salir de ella se pregunta otra vez.
+    const enCola = new Set(ctx.sinc.entradas().map((e) => e.id));
+    const nuevas = new Map(
+      vista.jugadas.map((j) => [
+        j.id,
+        JSON.stringify([j.datos, Boolean(j.anulada), j.local, enCola.has(j.id)]),
+      ]),
+    );
+    const distinta = [...nuevas].some(
+      ([id, valor]) => huellas?.has(id) && huellas.get(id) !== valor,
+    );
+    const toca = distinta || (!huellas && nuevas.size);
+    huellas = nuevas;
+    if (!toca) return;
+    pedidoCambios += 1;
+    const este = pedidoCambios;
+    ctx.datos
+      .listar('jugadas_historial', { juego_id: juegoId }, ['cuando'])
+      .then((filas) => {
+        if (este !== pedidoCambios) return;
+        cambiadas = new Map(filas.map((fila) => [fila.jugada_id, fila.por]));
+        emitir();
+      })
+      .catch((error) => {
+        if (!error.codigo) console.error(error);
       });
   }
 
@@ -129,6 +177,7 @@ export function crearMesa({ ctx, juegoId, alCambiar }) {
     alCambiar(nueva) {
       vista = nueva;
       emitir();
+      pedirCambios();
     },
   });
 
@@ -152,6 +201,8 @@ export function crearMesa({ ctx, juegoId, alCambiar }) {
     insertar: (nueva) => enFila(() => ctx.sinc.agregar({ op: 'insertar', fila: nueva })),
     cambiar: (id, cambios) => enFila(() => cambiar(id, cambios)),
     miUltima,
+    /** El juego como estaba justo antes de esa jugada. */
+    antesDe: (jugada) => antesDe(partes(), jugada),
     deshacer: () =>
       enFila(async () => {
         const ultima = miUltima();

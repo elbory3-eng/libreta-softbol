@@ -294,7 +294,7 @@
     ],
     "checkpoint": "step-13-rival",
     "files": ["src/pantallas/juego.js", "src/juego/defensa.js", "src/juego/corregir.js", "src/juego/cerrar.js", "tests/e2e/rival.spec.js"],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T4",
