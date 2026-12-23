@@ -363,3 +363,31 @@ describe('rival de fuera', () => {
     await negado(anotar(local(), { equipo: 1, media: 1, datos: turno(deLocal(0)) }));
   });
 });
+
+describe('lo que leen las pantallas', () => {
+  const leer = (quien, sql, params) => como(db, quien, sql, params).then((r) => r.rows);
+
+  it('manager, lector y admin ven quién cambió una jugada, las alineaciones y los nombres', async () => {
+    const id = await anotar(visita(), { datos: turno(deVisita(0)) });
+    await como(db, visita(), 'update jugadas set anulada = true where id = $1', [id]);
+    for (const quien of [local(), ids.lector, ids.admin]) {
+      for (const [columna, valor] of [
+        ['juego_id', ids.juego],
+        ['jugada_id', id],
+      ]) {
+        const cambios = await leer(
+          quien,
+          `select * from jugadas_historial where ${columna} = $1 order by cuando, id`,
+          [valor],
+        );
+        expect(cambios).toMatchObject([{ jugada_id: id, por: visita(), anulada_antes: false }]);
+      }
+      const suyas = await leer(quien, 'select * from alineaciones where liga_id = $1 order by id', [
+        ids.liga,
+      ]);
+      expect(suyas).toHaveLength(2);
+      const nombres = await leer(quien, 'select * from perfiles order by id');
+      expect(nombres.map((p) => p.id)).toEqual(expect.arrayContaining([visita(), local()]));
+    }
+  });
+});

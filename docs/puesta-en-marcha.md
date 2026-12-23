@@ -112,9 +112,10 @@ Si todo cuadró, reparte las demás invitaciones. Las apps viejas se quitan dos 
 
 ## Si algo falla
 
-**La app no conecta después de varios días sin usarla.** El plan gratis de Supabase se duerme si nadie lo usa en
-una semana. Entra a Supabase, abre el proyecto y toca **Restore project**. Para que no pase el día del juego,
-abre la app el viernes.
+**La app no conecta después de varios días sin usarla.** El plan gratis de Supabase se pausa cuando casi nadie lo
+usa en 7 días. Antes de hacerlo te manda un correo de aviso. Para reactivarlo entra a Supabase, abre el proyecto
+y toca **Resume project**; tarda unos minutos y no se pierde nada. Tienes hasta un año para hacerlo. Los viernes
+abre la app para comprobar que conecta, y si llega el correo de aviso entra ese día a Supabase.
 
 **Dice «Falta configurar la conexión con la base».** Falta una de las dos variables del paso 3, o se agregaron
 después de publicar. Revísalas y corre **Publicar** otra vez.
@@ -142,7 +143,14 @@ vale para ese juego.
 **Dice «Faltan jugadas de…».** Al otro equipo le queda una mitad sin terminar, casi siempre porque su teléfono no
 tiene señal. Espera a que llegue antes de cerrar el juego.
 
-**Una versión nueva salió mala.** En GitHub abre **Commits**, entra al último y toca **Revert**. Al aceptar el
-cambio, la página se publica sola con la versión anterior. Los juegos guardados no se tocan.
+**Una versión nueva salió mala.** Abre una terminal en la carpeta del proyecto y corre estas dos líneas:
+
+```
+git revert --no-edit HEAD
+git push
+```
+
+Eso deshace solo el último cambio; si fueron varios, repítelo o pide ayuda. La página se publica sola en unos
+minutos. Los juegos guardados no se tocan.
 
 **No se ve la versión nueva.** Cierra la app del todo y ábrela con señal, dos veces.
