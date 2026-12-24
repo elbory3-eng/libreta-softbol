@@ -35,9 +35,9 @@ Aquí se guardan los juegos y las cuentas.
 3. Abre en tu computadora `supabase/migrations/0001_esquema.sql`, copia todo, pégalo y toca **Run**. Debe
    decir que terminó bien.
 4. Haz lo mismo con `supabase/migrations/0002_permisos.sql`. El orden importa: primero el `0001`.
-5. Entra a **Authentication** y busca el proveedor **Email**:
-   - Apaga **Confirm email**.
-   - Pon el mínimo de la clave, **Minimum password length**, en **8**.
+5. Entra a **Authentication**, **Sign In / Providers**:
+   - En **User Signups** apaga **Confirm email** y toca **Save changes**.
+   - En **Auth Providers** abre **Email**, pon **Minimum password length** en **8** y toca **Save**.
 
 ## 3. Conectar
 
@@ -57,6 +57,10 @@ Aquí se guardan los juegos y las cuentas.
 
 3. Abre **Actions**, elige **Publicar** y toca **Run workflow**. Tarda unos minutos. Cuando salga en verde,
    la dirección de la app aparece en **Settings**, **Pages**.
+4. Si tienes un dominio propio, ponlo **antes** de mandar invitaciones, porque cada enlace lleva la dirección:
+   - Donde manejas el dominio crea un registro **CNAME** hacia `TU-USUARIO.github.io`. En Cloudflare déjalo en
+     **DNS only**.
+   - En GitHub, **Settings**, **Pages**, escríbelo en **Custom domain** y marca **Enforce HTTPS** cuando te deje.
 
 ## 4. Primer administrador
 
